@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#120D1F" />
+  <title>Pay Verify</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Pay Verify</h1>
+    <div class="week-range" id="week-range">This Week</div>
+  </header>
+
+  <main>
+    <!-- THIS WEEK -->
+    <section id="screen-thisweek" class="screen active">
+      <div class="totals-card">
+        <div class="totals-grid">
+          <div class="total-item">
+            <span class="label">Worked</span>
+            <span class="value" id="t-worked">0.00</span>
+          </div>
+          <div class="total-item">
+            <span class="label">Regular</span>
+            <span class="value" id="t-regular">0.00</span>
+          </div>
+          <div class="total-item">
+            <span class="label">Overtime</span>
+            <span class="value" id="t-ot">0.00</span>
+          </div>
+          <div class="total-item">
+            <span class="label">PTO Hrs</span>
+            <span class="value" id="t-pto">0.00</span>
+          </div>
+          <div class="total-item">
+            <span class="label">Extra Yards</span>
+            <span class="value" id="t-yards">0</span>
+          </div>
+        </div>
+        <div class="gross-row">
+          <span class="label">Expected Gross</span>
+          <span class="value" id="t-gross">$0.00</span>
+        </div>
+      </div>
+
+      <div class="day-list" id="day-list">
+        <!-- populated by JS -->
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="screen-history" class="screen">
+      <div id="history-list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen">
+      <div class="settings-card">
+        <h3>Pay Rates</h3>
+        <div class="rate-row">
+          <label>Regular /hr</label>
+          <input type="number" id="rate-regular" step="0.01" min="0" />
+        </div>
+        <div class="rate-row">
+          <label>OT Multiplier</label>
+          <input type="number" id="rate-ot-mult" step="0.1" min="1" />
+        </div>
+        <div class="rate-row">
+          <label>OT Rate (auto)</label>
+          <span id="ot-preview" style="font-weight:700;color:var(--ember)">$0.00</span>
+        </div>
+        <div class="rate-row">
+          <label>PTO /hr</label>
+          <input type="number" id="rate-pto" step="0.01" min="0" />
+        </div>
+        <div class="rate-row">
+          <label>Extra Yard</label>
+          <input type="number" id="rate-yard" step="0.01" min="0" />
+        </div>
+        <button class="btn btn-primary" id="btn-save-rates" style="margin-top:16px;width:100%">Save Rates</button>
+        <p class="note">
+          Changing rates updates the <strong>current week only</strong>. Past weeks keep the rates that were active when they were recorded.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- FAB -->
+  <button class="fab" id="fab-add" aria-label="Add entry">+</button>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="thisweek">
+      <span class="icon">📅</span>
+      This Week
+    </button>
+    <button class="nav-btn" data-screen="history">
+      <span class="icon">🗂️</span>
+      History
+    </button>
+    <button class="nav-btn" data-screen="settings">
+      <span class="icon">⚙️</span>
+      Settings
+    </button>
+  </nav>
+
+  <!-- Entry Modal -->
+  <div class="modal-overlay" id="entry-modal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <h2 id="modal-title">Add Day</h2>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="f-date" />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Time In</label>
+          <input type="time" id="f-timeIn" />
+        </div>
+        <div class="form-group">
+          <label>Time Out</label>
+          <input type="time" id="f-timeOut" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Lunch Start</label>
+          <input type="time" id="f-lunchStart" />
+        </div>
+        <div class="form-group">
+          <label>Lunch End</label>
+          <input type="time" id="f-lunchEnd" />
+        </div>
+      </div>
+
+      <div class="calc-preview">
+        Hours worked: <strong id="calc-hours">0.00</strong>
+        <span style="font-size:0.75rem;color:var(--muted)"> (overnight auto-handled)</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Time Off (hrs)</label>
+          <input type="number" id="f-timeOff" step="0.25" min="0" placeholder="0" />
+        </div>
+        <div class="form-group">
+          <label>Extra Yards</label>
+          <input type="number" id="f-yards" step="1" min="0" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-danger" id="btn-delete">Delete</button>
+        <button class="btn btn-secondary" id="btn-cancel">Cancel</button>
+        <button class="btn btn-primary" id="btn-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
